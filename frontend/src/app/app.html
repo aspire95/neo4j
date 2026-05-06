@@ -1,0 +1,123 @@
+<main class="shell">
+  <section class="toolbar">
+    <div>
+      <p class="eyebrow">Student Information System</p>
+      <h1>Student CRUD</h1>
+    </div>
+    <button type="button" class="ghost-button" (click)="loadStudents()" [disabled]="loading">
+      Refresh
+    </button>
+  </section>
+
+  <section class="grid">
+    <form class="panel form-panel" (ngSubmit)="saveStudent()" #studentForm="ngForm">
+      <h2>{{ editingId ? 'Edit Student' : 'Add Student' }}</h2>
+
+      <label>
+        Student ID
+        <input
+          type="text"
+          name="studentId"
+          [(ngModel)]="form.studentId"
+          [readonly]="!!editingId"
+          required
+        />
+      </label>
+
+      <div class="two-column">
+        <label>
+          First Name
+          <input type="text" name="firstName" [(ngModel)]="form.firstName" required />
+        </label>
+
+        <label>
+          Last Name
+          <input type="text" name="lastName" [(ngModel)]="form.lastName" required />
+        </label>
+      </div>
+
+      <label>
+        Email
+        <input type="email" name="email" [(ngModel)]="form.email" required />
+      </label>
+
+      <label>
+        Phone
+        <input type="tel" name="phone" [(ngModel)]="form.phone" />
+      </label>
+
+      <div class="two-column">
+        <label>
+          Department
+          <input type="text" name="department" [(ngModel)]="form.department" required />
+        </label>
+
+        <label>
+          Semester
+          <input type="number" min="1" name="semester" [(ngModel)]="form.semester" required />
+        </label>
+      </div>
+
+      <div class="actions">
+        <button type="submit" [disabled]="studentForm.invalid || saving">
+          {{ saving ? 'Saving...' : editingId ? 'Update' : 'Save' }}
+        </button>
+        <button type="button" class="secondary-button" (click)="resetForm()">Clear</button>
+      </div>
+
+      <p class="success" *ngIf="message">{{ message }}</p>
+      <p class="error" *ngIf="error">{{ error }}</p>
+    </form>
+
+    <section class="panel table-panel">
+      <div class="table-header">
+        <div>
+          <h2>Student Records</h2>
+          <p>{{ students.length }} total students</p>
+        </div>
+      </div>
+
+      <div class="empty" *ngIf="!loading && students.length === 0">
+        No student records yet.
+      </div>
+
+      <div class="table-wrap" *ngIf="students.length > 0">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Department</th>
+              <th>Sem</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let student of students">
+              <td>{{ student.studentId }}</td>
+              <td>{{ student.firstName }} {{ student.lastName }}</td>
+              <td>{{ student.email }}</td>
+              <td>{{ student.phone || '-' }}</td>
+              <td>{{ student.department }}</td>
+              <td>{{ student.semester }}</td>
+              <td class="row-actions">
+                <button type="button" class="small-button" (click)="editStudent(student)">Edit</button>
+                <button
+                  type="button"
+                  class="small-button danger-button"
+                  (click)="deleteStudent(student.studentId)"
+                >
+                  Delete
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="loading" *ngIf="loading">Loading student records...</p>
+    </section>
+  </section>
+</main>
